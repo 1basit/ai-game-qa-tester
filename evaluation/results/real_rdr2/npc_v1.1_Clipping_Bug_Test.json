@@ -1,0 +1,37 @@
+{
+  "video_id": "Clipping Bug Test",
+  "video": {
+    "source_path": "evaluation/videos/Clipping Bug Test.mp4",
+    "container": "mov,mp4,m4a,3gp,3g2,mj2",
+    "codec": "h264",
+    "width": 2560,
+    "height": 1440,
+    "fps_nominal": 60.03,
+    "frame_count": 708,
+    "duration_s": 11.7941,
+    "is_vfr": false,
+    "rotation": 0,
+    "fps_average": 60.0301,
+    "start_time_s": 0.0,
+    "file_size_bytes": 170234309,
+    "fingerprint": "6191d736c2e7abfce9e53dbf7d7eca85d2061e545898d246d2f2c56bf798c5ab",
+    "pix_fmt": "yuv420p",
+    "bit_depth": 8,
+    "color_transfer": null,
+    "is_hdr": false,
+    "has_audio": true,
+    "timing": {
+      "n_intervals": 707,
+      "median_interval_s": 0.01665800000000006,
+      "min_interval_s": 0.016642000000000046,
+      "max_interval_s": 0.016659000000000646,
+      "irregular_intervals": 0,
+      "irregular_fraction": 0.0
+    },
+    "declared_frame_count": 708,
+    "declared_duration_s": 11.7816,
+    "truncation_suspected": false
+  },
+  "generated_at": "2026-11-10T16:14:15.845952Z",
+  "detections": []
+}

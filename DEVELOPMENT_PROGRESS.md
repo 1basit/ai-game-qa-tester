@@ -838,3 +838,39 @@ Suite: **209 passed, 3 xfailed**.
 Limitations: all test videos derive from one recording of one game; no FPS-counter or profiler
 ground truth; tested on macOS only.
 
+## Follow-up fixes (2026-11-10)
+- `fps_service/charts.py`: frame-interval chart y-axis now starts with headroom (≥ 2 × expected
+  interval) so a constant-frame-rate file shows a visible flat line instead of one hidden on the
+  top border; data line drawn above the expected line and labelled. Docs and GUI screenshots rebuilt.
+- `AGENTS.md`, `CLAUDE.md`, `docs/PROJECT_GUIDE.md`: context for teammates' AI assistants.
+
+## Real-footage check: Red Dead Redemption 2 with an FPS overlay (2026-11-10)
+
+Four team-provided recordings (RDR2, 2560×1440, 60 FPS, MSI Afterburner / RivaTuner overlay with
+game FPS and frame-time graph): the first real footage with in-game performance evidence and with
+characters. Analysed with the **unchanged default settings**; events compared with the overlay's
+frame-time graph. Full write-up: `evaluation/results/real_rdr2/report.md`.
+
+| Video | Overlay (game) | Tool | Review |
+|---|---|---|---|
+| Smooth Gameplay (34 s) | 85–100 FPS, flat | no events; median 60, 1 % low 60, 47 % measurable | correct |
+| Stuttering Gameplay (7.3 s) | spikes up to 61.7 ms, ~1–4.5 s | stutter 0.50–4.25 s, 1 % low 20 | correct |
+| Clipping Bug Test (11.8 s) | 85–91 FPS, nearly flat | stutter 6.50–8.25 s (11 exact repeats while moving in 6.4–7.5 s) | uncertain: repeats are real in the file, likely recorder-side |
+| Collision Bug (7.9 s) | ~100 FPS, flat | no events | correct |
+
+**NPC detector** (`npc_anomaly`, default settings) on the T-pose clip: **0 detections (missed)**.
+YOLO person conf 0.91–0.96, pose found, elbows 163–177°, wrist span 3.2–3.4× shoulder width, but
+arm angle measured 21–35° (rule 70–110°), and the third-person character touches the bottom edge
+and stays screen-fixed, which matches the first-person viewmodel filter. Not changed: one video is
+not enough to re-tune without testing on unseen data.
+
+Phase 6 (NPC) is therefore no longer blocked by missing footage; it now has a documented real miss.
+
+**NPC detector v1.1 (same day, tuned on this footage, disclosed):** arm angle now measured
+shoulder→wrist with range 25–110° (T- and A-pose); viewmodel filter skips tracks showing an
+upright full body in ≥ 50 % of poses. Measured on all 5 real videos: posed arms 27–37°, normal
+straight-armed frames ≤ 15°. Result: Stuttering Gameplay **t_pose 0.00–6.33 s** (correct by eye),
+0 detections on the other 4 videos (correct). 4 new unit tests (A-pose accepted at 30/45/90°,
+straight arms at 5/15/20° rejected, upright-body check, third-person player not a viewmodel).
+Suite: **213 passed, 3 xfailed**. Not validated on unseen footage (only one real bind pose exists).
+

@@ -46,7 +46,7 @@ Run:
 ```bash
 backend/.venv/bin/python main.py analyze --video evaluation/synthetic/phase6/real_gameplay_20s.mp4   # CLI
 backend/.venv/bin/python main.py --gui                                                              # GUI on http://127.0.0.1:8765
-backend/.venv/bin/python -m pytest backend                                                          # 209 passed, 3 xfailed
+backend/.venv/bin/python -m pytest backend                                                          # 213 passed, 3 xfailed
 ```
 
 CLI options: `--target-fps`, `--drop-ratio`, `--freeze-ms`, `--stutter-min-missed`, `--output`,
@@ -81,7 +81,11 @@ DEVELOPMENT_PROGRESS.md         per-phase log with real numbers (prototype track
   limitations, NPC detector blocked (no footage), clipping failed validation. See `DEVELOPMENT_PROGRESS.md`.
 - **No AI model has been trained by the team yet.** Detectors use pretrained YOLOv8n (COCO) and
   MediaPipe, or rules. The labelled dataset does not exist yet (biggest risk, `docs/ROADMAP.md` §5).
-- Only one real gameplay video has been used so far.
+- Real footage: the YouTube Unity video, plus 4 Red Dead Redemption 2 recordings with an on-screen
+  FPS overlay (2026-11-10): FPS results agree with the overlay on 3 of 4, 1 uncertain. The NPC
+  detector v1.0 missed a real T-pose; v1.1 (rule tuned on that footage, disclosed) finds it with no
+  false alarms on the other videos, but is not validated on unseen footage
+  (`evaluation/results/real_rdr2/report.md`). Videos are not in git.
 
 ## Rules for working on this repo
 

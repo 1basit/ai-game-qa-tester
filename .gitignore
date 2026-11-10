@@ -10,7 +10,8 @@ __pycache__/
 data/
 
 # Evaluation footage is large and may be licence-restricted; labels and results are tracked
-evaluation/videos/
+evaluation/videos/*
+!evaluation/videos/sources.md
 *.mp4
 *.mkv
 *.avi

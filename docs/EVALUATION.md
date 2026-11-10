@@ -9,20 +9,21 @@ including every tuning step, are in `DEVELOPMENT_PROGRESS.md`; raw outputs are i
 | Source | What it is | Used for |
 |---|---|---|
 | **Real** — 1 YouTube video (J8HB1-IQFxc, 1080p60, 199 s) | 19 s of first-person Unity gameplay in 3 edited clips + 180 s of Unity Editor screen recording | video-engine validation, false-positive review for every detector, 10 hand-labelled clipping events (needs team confirmation) |
+| **Real** — 4 Red Dead Redemption 2 recordings (1440p60, 7–34 s, team-provided, 2026-11-10) | third-person gameplay with an MSI Afterburner / RivaTuner overlay (game FPS + frame-time graph); smooth play, stutter, T-pose, ragdoll through a building | FPS check against the overlay (3 of 4 clearly correct, 1 uncertain), first real NPC test (T-pose missed); see `evaluation/results/real_rdr2/report.md` |
 | **Synthetic** — defects injected into the real gameplay and into two generated scenes (Mandelbrot zoom, photo-texture pan) | exact ground truth | tuning (seed 0) and **held-out** evaluation (later seeds, CRF 23, generated after tuning) |
 
 Synthetic results show the detectors respond to the defect as defined; they do not prove
-accuracy on real games. Real defect footage for FPS drops, pop-in, animation glitches and
-NPC anomalies was not available.
+accuracy on real games. Real defect footage for pop-in and animation glitches is still not
+available; real stutter and a real T-pose became available with the RDR2 recordings (2026-11-10).
 
 ## Per-category results
 
 | Category | Held-out synthetic P / R / F1 | Real footage | Status |
 |---|---|---|---|
-| FPS drop / frozen frame | **1.00 / 0.98 / 0.99** (46 events, 8 videos) | 1 FP in 199 s (freeze before a video-editing transition); no events in gameplay | Verified (synthetic) |
+| FPS drop / frozen frame | **1.00 / 0.98 / 0.99** (46 events, 8 videos) | 1 FP in 199 s (freeze before a video-editing transition); no events in gameplay. RDR2 with FPS overlay: stutter found where the overlay shows frame-time spikes, no events on 2 smooth clips, 1 uncertain stutter (repeats real in the file, game graph flat) | Verified (synthetic) + real check |
 | Texture pop-in / unrendered texture | **0.83 / 0.70 / 0.76** (64 events, 9 videos); weak on a zooming fractal (11/24) | 9 detections, **all false positives** on UI (editor panels, toolbar) | Verified with major limitations |
 | Animation glitch (flicker, jitter, transition) | **0.94 / 0.90 / 0.92** (52 events, 9 videos) | gameplay: 1 FP jitter + 1 edit cut; editor: 25 UI discontinuities | Verified (synthetic) |
-| NPC anomaly (T-pose, frozen, ragdoll; floating not feasible) | not measurable (no footage with characters) | 0 detections (correct: no characters); YOLO mistook the player's hand for a person in 2 % of frames (filtered as viewmodel) | **Blocked** — needs footage |
+| NPC anomaly (T-pose, frozen, ragdoll; floating not feasible) | not measurable (no footage with characters) | 0 detections (correct: no characters); YOLO mistook the player's hand for a person in 2 % of frames (filtered as viewmodel). RDR2: v1.0 **missed** a real T-pose/A-pose; v1.1 (rule changed **on this footage**, disclosed) finds it at 0.00–6.33 s with 0 detections on the other 4 real videos | **Fixed on tuning footage only** — needs unseen footage to validate |
 | Collision / clipping (first-person viewmodel) | — | 10 real events: held-out event P 0.75 / R 0.50, but **frame-level precision 0.43 vs 0.39 for "always on" (chance)** | **Failed validation**; switched off by default |
 
 The FP/FN analysis, every threshold change and its motivation, and the tuning vs held-out

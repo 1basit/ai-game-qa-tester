@@ -8,7 +8,7 @@ import pytest
 
 from gameqa.core import BoundingBox
 from gameqa.detectors import models as M
-from gameqa.detectors.npc import NpcAnomalyDetector, NpcParams, _Track, is_viewmodel, t_pose_score
+from gameqa.detectors.npc import NpcAnomalyDetector, NpcParams, _Track, is_upright_body, is_viewmodel, t_pose_score
 
 P = NpcParams()
 
@@ -93,6 +93,48 @@ def test_viewmodel_filter():
     assert is_viewmodel(hand, cam_motion=0.3, p=P)
     npc = [BoundingBox(x=0.2 + 0.05 * k, y=0.3, w=0.1, h=0.4) for k in range(6)]
     assert not is_viewmodel(npc, cam_motion=0.3, p=P)
+
+
+def test_third_person_player_is_not_a_viewmodel():
+    """A third-person character is screen-fixed and touches the bottom edge like a
+    first-person hand, but shows an upright full body (v1.1, RDR2 footage)."""
+    player = [BoundingBox(x=0.11, y=0.03, w=0.44, h=0.96) for _ in range(6)]
+    assert is_viewmodel(player, cam_motion=0.3, p=P)  # boxes alone look like a viewmodel
+    assert not is_viewmodel(player, cam_motion=0.3, p=P, full_body_share=1.0)
+    assert is_viewmodel(player, cam_motion=0.3, p=P, full_body_share=0.2)
+
+
+def test_upright_body():
+    arms = {M.L_EL: (0.57, 0.42), M.L_WR: (0.58, 0.52), M.R_EL: (0.43, 0.42), M.R_WR: (0.42, 0.52)}
+    assert is_upright_body(pose_from({**BODY, **arms}), P.vis_min)
+    hand = pose_from({M.L_SH: (0.5, 0.6), M.L_EL: (0.6, 0.7), M.L_WR: (0.7, 0.8)})  # no head / hips
+    assert not is_upright_body(hand, P.vis_min)
+    upside = {**BODY, M.NOSE: (0.5, 0.7)}  # head below the hips
+    assert not is_upright_body(pose_from(upside), P.vis_min)
+    assert not is_upright_body(None, P.vis_min)
+
+
+def _arms_at(deg: float) -> dict:
+    """Straight arms (elbow 180°) at `deg` from the torso, length 0.2."""
+    r = np.radians(deg)
+    out = {}
+    for sh, el, wr, sign in ((M.L_SH, M.L_EL, M.L_WR, 1), (M.R_SH, M.R_EL, M.R_WR, -1)):
+        x, y = BODY[sh]
+        out[el] = (x + sign * 0.1 * np.sin(r), y + 0.1 * np.cos(r))
+        out[wr] = (x + sign * 0.2 * np.sin(r), y + 0.2 * np.cos(r))
+    return out
+
+
+def test_a_pose_scores_positive():
+    """Bind pose with the arms lower than a T-pose (RDR2 measured 27–37°)."""
+    for deg in (30, 45, 90):
+        assert t_pose_score(pose_from({**BODY, **_arms_at(deg)}), P) > 0, deg
+
+
+def test_straight_arms_close_to_body_are_not_a_t_pose():
+    """Normal poses in the RDR2 footage stayed at or below 15° even with straight arms."""
+    for deg in (5, 15, 20):
+        assert t_pose_score(pose_from({**BODY, **_arms_at(deg)}), P) == 0.0, deg
 
 
 @pytest.mark.skipif(not (M.models_dir() / "pose_landmarker_full.task").exists(), reason="model weights not installed")

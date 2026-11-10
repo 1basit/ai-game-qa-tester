@@ -1,0 +1,9 @@
+# Footage sources
+
+| File (video_id) | Source | Content | Notes |
+|---|---|---|---|
+| `YTDown.com_YouTube_Media_J8HB1-IQFxc_How-to-fix-Weapons-Hands-Clipping-Into-Walls-in-Unity-URP-SRP_001_1080p.mp4` (id `v1_unity_clipping_tutorial`) | YouTube video J8HB1-IQFxc, "How to fix Weapons/Hands Clipping Into Walls in Unity URP/SRP", downloaded by the team (YTDown.com), 1080p60 H.264 + AAC, 199.25 s | 0–19 s first-person gameplay (Unity, blocky crates) showing the weapon clipping into walls; ~19–20 s editing transition; 20–196 s Unity Editor screen recording; 196–199 s end card | Third-party content used for academic evaluation only; YouTube re-encode (constant frame rate). Not redistributed (git-ignored) |
+| `Smooth Gameplay.mp4` | Provided by the team (file created 2026-11-09); Red Dead Redemption 2 | 34.0 s walk-and-talk on a pier (Blackwater), third person, NPC beside the player | 2560×1440, 60 FPS, H.264 ~115 Mbit/s + AAC. MSI Afterburner / RivaTuner overlay (game FPS 85–100, frame-time graph). Clean reference. Not redistributed (git-ignored) |
+| `Stuttering Gameplay.mp4` | Provided by the team (file created 2026-11-09); Red Dead Redemption 2 | 7.3 s, player in a T-pose-like reference pose (until ~6.5 s) while the camera turns over open land | Same format and overlay; overlay frame-time spikes up to 61.7 ms between ~1 and ~4.5 s. Not redistributed |
+| `Clipping Bug Test.mp4` | Provided by the team (file created 2026-11-09); Red Dead Redemption 2 | 11.8 s, player walks into a wooden post and an NPC in a town | Same format and overlay (game 85–91 FPS). Not redistributed |
+| `Collision Bug.mp4` | Provided by the team (file created 2026-11-09); Red Dead Redemption 2 | 7.9 s, player ragdolls off a roof and ends up inside / through the building | Same format and overlay (game ~100 FPS). Not redistributed |

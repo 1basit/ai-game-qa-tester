@@ -1,0 +1,37 @@
+{
+  "video_id": "Collision Bug",
+  "video": {
+    "source_path": "evaluation/videos/Collision Bug.mp4",
+    "container": "mov,mp4,m4a,3gp,3g2,mj2",
+    "codec": "h264",
+    "width": 2560,
+    "height": 1440,
+    "fps_nominal": 60.0,
+    "frame_count": 473,
+    "duration_s": 7.8728,
+    "is_vfr": true,
+    "rotation": 0,
+    "fps_average": 60.0807,
+    "start_time_s": 0.0,
+    "file_size_bytes": 112755092,
+    "fingerprint": "198b5fa90a3de91fc14d6cf34d6a189542dd297afa285d58a7d13243a369dbd2",
+    "pix_fmt": "yuv420p",
+    "bit_depth": 8,
+    "color_transfer": null,
+    "is_hdr": false,
+    "has_audio": true,
+    "timing": {
+      "n_intervals": 472,
+      "median_interval_s": 0.016666999999999987,
+      "min_interval_s": 0.0061,
+      "max_interval_s": 0.0166670000000001,
+      "irregular_intervals": 1,
+      "irregular_fraction": 0.00211864406779661
+    },
+    "declared_frame_count": 473,
+    "declared_duration_s": 7.861,
+    "truncation_suspected": false
+  },
+  "generated_at": "2026-11-10T16:14:24.962759Z",
+  "detections": []
+}

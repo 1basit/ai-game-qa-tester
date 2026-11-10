@@ -177,6 +177,34 @@ The only real gameplay video we have: a YouTube Unity tutorial (J8HB1-IQFxc), 10
 
 Lesson: the tool shows exact times, but a person should still watch each reported moment.
 
+### 8b. Red Dead Redemption 2 recordings with an FPS counter (2026-11-10)
+
+Four short recordings (1440p, 60 FPS) with **MSI Afterburner / RivaTuner** on screen, which shows
+the game's own FPS and a **frame-time graph** (each spike = one slow picture). That lets us check
+the tool against the game's own numbers. Settings were **not** changed before or after.
+(Full write-up: `evaluation/results/real_rdr2/report.md`.)
+
+| Video | Game's own overlay | Our tool | Verdict |
+|---|---|---|---|
+| Smooth Gameplay | 85–100 FPS, flat graph | no problems | correct |
+| Stuttering Gameplay | spikes up to 61.7 ms between ~1 and ~4.5 s | stutter 0.50–4.25 s, 1 % low 20 | correct |
+| Collision Bug | ~100 FPS, flat | no problems | correct |
+| Clipping Bug Test | almost flat | stutter 6.50–8.25 s | uncertain: the file really has repeated pictures there, but the game looks steady, so probably the recorder hitched |
+
+**Example to explain it:** the game ran at ~90–100 FPS, but the recording only saves 60 pictures
+per second, so the tool can never show more than 60 (the "max 60 FPS" limit, seen for real).
+
+**Also found:** the "Stuttering Gameplay" character stands in a T-pose, and the older NPC detector
+**missed it**: the arms are held lower than its 90° rule expects, and the third-person character
+stays fixed at the bottom of the screen, which its filter for first-person hands throws away.
+
+We then fixed it (detector v1.1): the arm rule now accepts both a T-pose and an **A-pose** (arms
+straight but lower, 25–110° from the body), and a character whose whole body is visible is never
+mistaken for first-person hands. Now it finds the pose at **0.00–6.33 s** and gives no false alarms
+on the other four videos. **Be honest about this:** the new rule was chosen by looking at these same
+videos (like studying with the exam paper), so it proves the fix works here, not everywhere. We need
+new videos recorded after the fix to really test it.
+
 ---
 
 ## 9. How we tested it (and why the results are honest)
@@ -215,7 +243,7 @@ tool first counted those as "missed" even when the player stood still, so it rep
 that never happened. Fix: a skipped picture only counts if the camera was moving. A regression test
 now guards it.
 
-**Automatic tests:** 209 pass (+ 3 "expected failures" for the experimental clipping detector).
+**Automatic tests:** 213 pass (+ 3 "expected failures" for the experimental clipping detector).
 
 ---
 
@@ -224,7 +252,8 @@ now guards it.
 - **We measure the video, not the game.** A 144 FPS game recorded at 60 FPS can never show above 60.
 - **Still screens** (menus, standing still) cannot be measured.
 - **Video edits** and intentional pauses can look like freezes.
-- **Only one real video** so far; the rules were chosen on computer-made videos.
+- **Few real videos**: one YouTube video + 4 short RDR2 recordings; the rules were chosen on computer-made videos.
+- **Game or recorder?** The video alone cannot say whether a repeated picture came from the game or the recording software.
 - **Heavy compression** can hide a very short freeze.
 - No FPS-counter or profiler ground truth yet; tested on macOS only.
 
@@ -241,7 +270,7 @@ any model ourselves yet):
 | Performance (freeze / drop / stutter) | repeated-frame analysis | **Verified** (this prototype) |
 | Texture pop-in (blurry wall turns sharp) | SSIM, camera-motion compensated | Verified with major limitations (synthetic F1 0.76; UI false alarms on real video) |
 | Animation glitch (arm jumps) | Farneback optical flow | Verified on synthetic (F1 0.92); false alarms at edits |
-| NPC problems (T-pose, frozen, floating) | YOLOv8 (COCO) + MediaPipe Pose | Blocked: no footage with characters to test on |
+| NPC problems (T-pose, frozen, floating) | YOLOv8 (COCO) + MediaPipe Pose | Missed the RDR2 T-pose, then fixed on that same footage (v1.1, section 8b); not yet validated on new videos |
 | Clipping (gun through wall) | box overlap / experimental | Failed validation; experimental and off |
 
 In the presentation these four are shown as **"In development"**.

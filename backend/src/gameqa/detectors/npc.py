@@ -2,9 +2,14 @@
 
 Definitions of a positive (per tracked character)
 ------------------------------------------------
-* ``t_pose`` — both arms straight (elbow angle ≥ 150°), raised ~90° from the torso
-  (70–110°), wrist-to-wrist span ≥ 2.2 × shoulder width, held ≥ ``t_pose_min_s``.
-  The engine's default bind pose shown when animation fails.
+* ``t_pose`` — the engine's bind pose shown when animation fails: a T-pose (arms ~90°
+  from the torso) or an A-pose (arms straight but lower, as in Red Dead Redemption 2).
+  Both arms straight (elbow angle ≥ 150°), each arm (shoulder→wrist) 25–110° from the
+  torso, wrist-to-wrist span ≥ 2.2 × shoulder width, held ≥ ``t_pose_min_s``.
+  v1.1 (2026-11-10): the lower arm-angle bound was 70° (measured at the elbow); a real RDR2
+  A-pose measured 27–37° and was missed, while normal poses in the same footage stayed
+  ≤ 15° (see evaluation/results/real_rdr2/). The 25° bound was chosen on that footage: no
+  unseen footage exists yet to validate it.
 * ``frozen_npc`` — the body pose is frozen (keypoints in box-relative coordinates barely
   change) while the character moves through the world (box displacement after removing
   camera motion ≥ ``slide_min_heights`` box heights) over ``frozen_window_s``: a
@@ -47,7 +52,8 @@ class NpcParams(DetectorParams):
     track_max_gap_s: float = 0.5
     vis_min: float = 0.5
     t_pose_min_s: float = 1.0
-    t_pose_abduction: tuple[float, float] = (70.0, 110.0)
+    t_pose_abduction: tuple[float, float] = Field(
+        default=(25.0, 110.0), description="shoulder→wrist angle from the torso, degrees (T- and A-pose)")
     t_pose_elbow_min: float = 150.0
     t_pose_span_ratio: float = 2.2
     frozen_window_s: float = 2.0
@@ -57,6 +63,9 @@ class NpcParams(DetectorParams):
     ragdoll_min_s: float = 0.25
     viewmodel_bottom: float = Field(default=0.97, description="box bottom >= this touches the screen edge")
     viewmodel_min_obs: int = 4
+    viewmodel_max_full_body: float = Field(
+        default=0.5, description="a track showing an upright full body (nose > shoulders > hips) in at least this "
+                                 "share of its poses is a third-person character, never a first-person viewmodel")
 
 
 def _angle(a, b, c) -> float:
@@ -83,7 +92,7 @@ def t_pose_score(pose: M.Pose, p: NpcParams) -> float:
         return 0.0
     scores = []
     for sh, el, wr in ((M.L_SH, M.L_EL, M.L_WR), (M.R_SH, M.R_EL, M.R_WR)):
-        abd = _angle(xy[sh] + down, xy[sh], xy[el])
+        abd = _angle(xy[sh] + down, xy[sh], xy[wr])  # whole arm; with straight elbows ≈ the upper arm
         elbow = _angle(xy[sh], xy[el], xy[wr])
         lo, hi = p.t_pose_abduction
         if not (lo <= abd <= hi) or elbow < p.t_pose_elbow_min:
@@ -95,11 +104,24 @@ def t_pose_score(pose: M.Pose, p: NpcParams) -> float:
     return clamp01(float(np.mean(scores)))
 
 
-def is_viewmodel(boxes: list[BoundingBox], cam_motion: float, p: NpcParams) -> bool:
+def is_upright_body(pose: M.Pose | None, vis_min: float) -> bool:
+    """Head, both shoulders and both hips visible, in that order from top to bottom."""
+    if pose is None or (pose.vis[[M.NOSE, M.L_SH, M.R_SH, M.L_HIP, M.R_HIP]] < vis_min).any():
+        return False
+    y_sh = (pose.xy[M.L_SH][1] + pose.xy[M.R_SH][1]) / 2
+    y_hip = (pose.xy[M.L_HIP][1] + pose.xy[M.R_HIP][1]) / 2
+    return bool(pose.xy[M.NOSE][1] < y_sh < y_hip)
+
+
+def is_viewmodel(boxes: list[BoundingBox], cam_motion: float, p: NpcParams,
+                 full_body_share: float = 0.0) -> bool:
     """First-person hands/weapon: box touches the bottom edge of the screen in most
     observations and stays fixed on screen while the camera moves. (Real footage: all 48
-    YOLO 'person' hits in the test video were the player's gloved hand.)"""
-    if len(boxes) < p.viewmodel_min_obs:
+    YOLO 'person' hits in the test video were the player's gloved hand.)
+    A third-person player character also sits fixed at the bottom of the screen, but shows
+    a whole upright body: such tracks (``full_body_share`` ≥ ``viewmodel_max_full_body``)
+    are never viewmodels (v1.1: an RDR2 T-pose was discarded by this filter)."""
+    if len(boxes) < p.viewmodel_min_obs or full_body_share >= p.viewmodel_max_full_body:
         return False
     bottom = np.mean([b.y + b.h >= p.viewmodel_bottom for b in boxes])
     centres = np.array([[b.x + b.w / 2, b.y + b.h / 2] for b in boxes])
@@ -114,12 +136,14 @@ class _Track:
     last_t: float
     hist: deque = field(default_factory=lambda: deque(maxlen=64))  # (t, idx, box, rel_kp, vis, cam_xy)
     acc: dict = field(default_factory=dict)
+    poses: int = 0  # observations with a pose
+    upright: int = 0  # of which showed an upright full body
 
 
 @register_detector
 class NpcAnomalyDetector(Detector):
     name = "npc_anomaly"
-    version = "1.0"
+    version = "1.1"
     category = DefectCategory.NPC_ANOMALY
     frame_rate = FrameRate.SAMPLED
     params_model = NpcParams
@@ -188,6 +212,8 @@ class NpcAnomalyDetector(Detector):
         rel = vis = None
         if pose is not None:
             self._stats["poses"] += 1
+            tr.poses += 1
+            tr.upright += is_upright_body(pose, p.vis_min)
             rel = (pose.xy - np.array([box.x, box.y])) / np.array([box.w, box.h])
             vis = pose.vis
         tr.hist.append((t, idx, box, rel, vis, self._cam.copy()))
@@ -250,14 +276,14 @@ class NpcAnomalyDetector(Detector):
         boxes = [h[2] for h in tr.hist]
         cams = [h[5] for h in tr.hist]
         cam_motion = float(np.linalg.norm(cams[-1] - cams[0])) if cams else 0.0
-        if is_viewmodel(boxes, cam_motion, self.params):
+        if is_viewmodel(boxes, cam_motion, self.params, tr.upright / tr.poses if tr.poses else 0.0):
             self._viewmodel_tracks.add(tr.tid)
 
     def finish(self) -> list[Detection]:
         for tr in self._tracks:
             self._expire(tr)
         self._events = [e for e in self._events if e[1] not in self._viewmodel_tracks]
-        desc = {"t_pose": "Character held a T-pose (arms straight out, animation not applied)",
+        desc = {"t_pose": "Character held a T-pose / A-pose (arms straight out, animation not applied)",
                 "frozen_npc": "Character moved through the scene with a frozen pose (no animation)",
                 "ragdoll": "Character's limbs jumped implausibly between frames (ragdoll / pose failure)"}
         out = [Detection(

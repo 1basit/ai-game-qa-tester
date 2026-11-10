@@ -1,0 +1,71 @@
+{
+  "video_id": "Stuttering Gameplay",
+  "video": {
+    "source_path": "evaluation/videos/Stuttering Gameplay.mp4",
+    "container": "mov,mp4,m4a,3gp,3g2,mj2",
+    "codec": "h264",
+    "width": 2560,
+    "height": 1440,
+    "fps_nominal": 60.0,
+    "frame_count": 437,
+    "duration_s": 7.268,
+    "is_vfr": true,
+    "rotation": 0,
+    "fps_average": 60.127,
+    "start_time_s": 0.0,
+    "file_size_bytes": 104046034,
+    "fingerprint": "c8599c943ed418ee5b60879103db43c9197f5bc9fe029dfa4e6d0f7cd4f52ead",
+    "pix_fmt": "yuv420p",
+    "bit_depth": 8,
+    "color_transfer": null,
+    "is_hdr": false,
+    "has_audio": true,
+    "timing": {
+      "n_intervals": 436,
+      "median_interval_s": 0.016666999999999987,
+      "min_interval_s": 0.001317,
+      "max_interval_s": 0.01666700000000043,
+      "irregular_intervals": 1,
+      "irregular_fraction": 0.0022935779816513763
+    },
+    "declared_frame_count": 437,
+    "declared_duration_s": 7.258,
+    "truncation_suspected": false
+  },
+  "generated_at": "2026-11-10T16:13:25.280203Z",
+  "detections": [
+    {
+      "id": "be21a5488d92435ba8b5a0528943aa1e",
+      "category": "npc_anomaly",
+      "subtype": "t_pose",
+      "detector": "npc_anomaly",
+      "detector_version": "1.1",
+      "start_time_s": 0.0,
+      "end_time_s": 6.33465,
+      "peak_time_s": 5.751317,
+      "start_frame": 0,
+      "end_frame": 381,
+      "peak_frame": 346,
+      "confidence": 0.489,
+      "bbox": {
+        "x": 0.09125766903162003,
+        "y": 0.04742177203297615,
+        "w": 0.478046715259552,
+        "h": 0.9433355331420898
+      },
+      "affected_area_ratio": 0.450958,
+      "description": "Character held a T-pose / A-pose (arms straight out, animation not applied)",
+      "metrics": {
+        "track_id": 1,
+        "duration_s": 6.33,
+        "frames": 75,
+        "recurrence_count": 1,
+        "recurrence_index": 1
+      },
+      "severity": "high",
+      "severity_reason": "character behaviour broken (affects gameplay); raised: large area 45% >= 25%, lasted 6.3 s >= 2 s",
+      "occurrence_group": "d639e85ca79d",
+      "evidence": null
+    }
+  ]
+}

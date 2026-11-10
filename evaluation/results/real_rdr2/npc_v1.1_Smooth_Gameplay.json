@@ -1,0 +1,37 @@
+{
+  "video_id": "Smooth Gameplay",
+  "video": {
+    "source_path": "evaluation/videos/Smooth Gameplay.mp4",
+    "container": "mov,mp4,m4a,3gp,3g2,mj2",
+    "codec": "h264",
+    "width": 2560,
+    "height": 1440,
+    "fps_nominal": 60.0,
+    "frame_count": 2042,
+    "duration_s": 34.0269,
+    "is_vfr": false,
+    "rotation": 0,
+    "fps_average": 60.0113,
+    "start_time_s": 0.0,
+    "file_size_bytes": 490545044,
+    "fingerprint": "0f4ef9cf1fe68cab7e6ed0467bcce4e0ea4aecfdbe26b941efd43d5eaf3ac67d",
+    "pix_fmt": "yuv420p",
+    "bit_depth": 8,
+    "color_transfer": null,
+    "is_hdr": false,
+    "has_audio": true,
+    "timing": {
+      "n_intervals": 2041,
+      "median_interval_s": 0.01666699999999821,
+      "min_interval_s": 0.010283,
+      "max_interval_s": 0.016667000000005316,
+      "irregular_intervals": 1,
+      "irregular_fraction": 0.0004899559039686428
+    },
+    "declared_frame_count": 2042,
+    "declared_duration_s": 34.016,
+    "truncation_suspected": false
+  },
+  "generated_at": "2026-11-10T16:14:01.058554Z",
+  "detections": []
+}

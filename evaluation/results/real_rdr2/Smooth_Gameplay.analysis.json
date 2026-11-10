@@ -1,0 +1,75 @@
+{
+  "tool": "AI Game QA Tester 0.1.0 \u2014 FPS analysis service",
+  "analysed_at": "2026-11-10T16:00:13.709379Z",
+  "video_path": "evaluation/videos/Smooth Gameplay.mp4",
+  "video_name": "Smooth Gameplay.mp4",
+  "settings": {
+    "target_fps": 60.0,
+    "drop_ratio": 0.75,
+    "freeze_ms": 250.0,
+    "stutter_min_missed": 3
+  },
+  "metadata": {
+    "file_name": "Smooth Gameplay.mp4",
+    "file_size_mb": 467.82,
+    "container": "mov,mp4,m4a,3gp,3g2,mj2",
+    "codec": "h264",
+    "resolution": "2560x1440",
+    "nominal_fps": 60.0,
+    "average_fps": 60.011,
+    "frame_count": 2042,
+    "duration_s": 34.027,
+    "variable_frame_rate": false,
+    "has_audio": true,
+    "timestamp_source": "container timestamps (ffprobe), cross-checked with the OpenCV decoder"
+  },
+  "frame_intervals": {
+    "expected_ms": 16.667,
+    "median_ms": 16.667,
+    "min_ms": 10.283,
+    "max_ms": 16.667,
+    "p99_ms": 16.667,
+    "irregular_intervals": 1
+  },
+  "effective_fps": {
+    "target_fps": 60.0,
+    "drop_threshold_fps": 45.0,
+    "mean": 60.0,
+    "median": 60.0,
+    "min": 60.0,
+    "p5": 60.0,
+    "measurable_fraction": 0.466
+  },
+  "frame_times": {
+    "count": 671,
+    "mean_ms": 16.67,
+    "p50_ms": 16.67,
+    "p95_ms": 16.67,
+    "p99_ms": 16.67,
+    "max_ms": 16.67,
+    "one_percent_low_fps": 60.0
+  },
+  "counts": {
+    "frames_analysed": 2042,
+    "repeated_frames": 291,
+    "missed_frames_while_moving": 0,
+    "freezes": 0,
+    "fps_drops": 0,
+    "stutters": 0
+  },
+  "events": [],
+  "verdict": "No freezes, drops or stutters detected in the 47% of the video that could be measured.",
+  "limitations": [
+    "The game's true rendering FPS cannot be recovered from an ordinary recording: the video only contains the pictures the recorder captured. Ground truth needs engine profiler logs or an on-screen FPS counter, which were not available.",
+    "The recording frame rate caps what can be measured: a 60 FPS recording cannot show the game dropping from 144 to 90 FPS.",
+    "FPS can only be measured while the picture is moving. In still stretches (menus, paused game, camera at rest) a repeated frame is indistinguishable from a normal one; these stretches are excluded and reported as 'not measurable'.",
+    "Video-editing cuts and intentional game pauses (hit-stop, cut-scenes) can look like freezes.",
+    "Repeated frames are detected on a 160x90 grey thumbnail with a small tolerance for compression noise; extremely small on-screen motion may be read as a repeat only when the surrounding frames are clearly moving."
+  ],
+  "processing": {
+    "seconds": 17.13,
+    "realtime_factor": 1.99,
+    "engine": "gameqa.detectors.fps v1.0"
+  },
+  "warnings": []
+}

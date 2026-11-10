@@ -1,0 +1,89 @@
+{
+  "tool": "AI Game QA Tester 0.1.0 \u2014 FPS analysis service",
+  "analysed_at": "2026-11-10T16:00:26.732755Z",
+  "video_path": "evaluation/videos/Clipping Bug Test.mp4",
+  "video_name": "Clipping Bug Test.mp4",
+  "settings": {
+    "target_fps": 60.0,
+    "drop_ratio": 0.75,
+    "freeze_ms": 250.0,
+    "stutter_min_missed": 3
+  },
+  "metadata": {
+    "file_name": "Clipping Bug Test.mp4",
+    "file_size_mb": 162.35,
+    "container": "mov,mp4,m4a,3gp,3g2,mj2",
+    "codec": "h264",
+    "resolution": "2560x1440",
+    "nominal_fps": 60.03,
+    "average_fps": 60.03,
+    "frame_count": 708,
+    "duration_s": 11.794,
+    "variable_frame_rate": false,
+    "has_audio": true,
+    "timestamp_source": "container timestamps (ffprobe), cross-checked with the OpenCV decoder"
+  },
+  "frame_intervals": {
+    "expected_ms": 16.658,
+    "median_ms": 16.658,
+    "min_ms": 16.642,
+    "max_ms": 16.659,
+    "p99_ms": 16.659,
+    "irregular_intervals": 0
+  },
+  "effective_fps": {
+    "target_fps": 60.0,
+    "drop_threshold_fps": 45.0,
+    "mean": 59.2,
+    "median": 60.0,
+    "min": 51.0,
+    "p5": 54.8,
+    "measurable_fraction": 0.75
+  },
+  "frame_times": {
+    "count": 438,
+    "mean_ms": 17.19,
+    "p50_ms": 16.66,
+    "p95_ms": 16.66,
+    "p99_ms": 33.32,
+    "max_ms": 49.97,
+    "one_percent_low_fps": 30.0
+  },
+  "counts": {
+    "frames_analysed": 708,
+    "repeated_frames": 92,
+    "missed_frames_while_moving": 14,
+    "freezes": 0,
+    "fps_drops": 0,
+    "stutters": 1
+  },
+  "events": [
+    {
+      "type": "stutter",
+      "start_s": 6.5,
+      "end_s": 8.25,
+      "duration_s": 1.75,
+      "start_frame": 391,
+      "end_frame": 495,
+      "description": "Uneven frame pacing: up to 9 missed frames per second while the average stayed at 51 FPS",
+      "metrics": {
+        "max_missed_per_s": 9,
+        "effective_fps_at_peak": 51.0
+      }
+    }
+  ],
+  "verdict": "Detected 1 stutter period(s) in the 75% of the video that could be measured.",
+  "limitations": [
+    "The game's true rendering FPS cannot be recovered from an ordinary recording: the video only contains the pictures the recorder captured. Ground truth needs engine profiler logs or an on-screen FPS counter, which were not available.",
+    "The recording frame rate caps what can be measured: a 60 FPS recording cannot show the game dropping from 144 to 90 FPS.",
+    "FPS can only be measured while the picture is moving. In still stretches (menus, paused game, camera at rest) a repeated frame is indistinguishable from a normal one; these stretches are excluded and reported as 'not measurable'.",
+    "Video-editing cuts and intentional game pauses (hit-stop, cut-scenes) can look like freezes.",
+    "Repeated frames are detected on a 160x90 grey thumbnail with a small tolerance for compression noise; extremely small on-screen motion may be read as a repeat only when the surrounding frames are clearly moving."
+  ],
+  "processing": {
+    "seconds": 6.12,
+    "realtime_factor": 1.92,
+    "engine": "gameqa.detectors.fps v1.0"
+  },
+  "warnings": []
+}
