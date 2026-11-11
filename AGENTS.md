@@ -19,7 +19,7 @@ access): a picture repeated *while the scene is moving* means the game missed a 
 
 If a user asks you to explain or teach the project, **use `docs/PROJECT_GUIDE.md`**. It is
 written in simple English with examples, in the right teaching order (start with its section 3,
-"the five ideas"). Explain in plain words, use its examples, and quote only numbers that appear
+"the five ideas"). Section 11b explains how the texture, animation and NPC detectors work. Explain in plain words, use its examples, and quote only numbers that appear
 in the repository's result files. Do not invent results.
 
 ## Quick start (macOS / Linux)

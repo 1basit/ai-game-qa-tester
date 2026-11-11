@@ -275,6 +275,111 @@ any model ourselves yet):
 
 In the presentation these four are shown as **"In development"**.
 
+Run them on a video (full system, not the prototype):
+
+```bash
+backend/.venv/bin/gameqa detect VIDEO --detectors texture_pop_in,animation_glitch,npc_anomaly -o result.json
+```
+
+### 11b. How the texture, animation and NPC detectors work
+
+All three look **only at the video**, picture by picture. Texture and animation are plain image
+maths (OpenCV, scikit-image) plus our rules. NPC uses two ready-made AI models (YOLOv8n,
+MediaPipe) plus our rules. **None of them uses a model we trained.**
+
+#### Step 0 (texture and animation): cancel the camera movement
+
+In a game the camera moves all the time, so almost every pixel changes between two pictures.
+Compared directly, everything would look like a bug. So first we work out how far the camera
+moved and shift the previous picture to line up with the current one
+(`backend/src/gameqa/detectors/motion.py`):
+
+- **Phase correlation:** a fast maths trick that finds "the whole picture moved 3 pixels right".
+- **ORB feature matching:** finds corners in both pictures, matches them, and computes the shift, turn and zoom.
+- If neither works (a video cut, very fast turning), the frame is **skipped**, not guessed.
+
+After lining up, whatever is still different is a real change in the scene, not the camera.
+
+#### Texture pop-in (blurry → sharp): `detectors/texture.py`
+
+**Idea:** in a pop-in a wall suddenly gets sharp. **The colours stay the same; only the fine
+detail appears.** That separates it from a door opening or a person walking past.
+
+Every frame:
+1. Shrink to 480×270, line up with the previous picture (step 0).
+2. Compare the two with **SSIM** (a "how similar" score) on a 16×9 grid of boxes.
+3. **Find the odd box out:** one that changed far more than the rest of the screen. If the
+   *whole* screen changed a lot, it is a cut or fast motion, so the frame is skipped.
+4. **Detail change, not colour change?** Blur both versions of that area: the blurred versions
+   must still match (same surface). Then measure the fine detail (picture minus its blur): it
+   must go up or down by **2× or more** (the resolution changed).
+5. **Confirm:** the area must stay calm for 0.15 s afterwards. A pop-in happens once; an animation keeps moving.
+
+Also: engines show bright **magenta** when a texture fails to load. A new, flat magenta patch
+that stays is reported as `unrendered_texture`.
+
+*Example:* a rock goes from smooth grey to sharp cracks in one frame and stays grey, so it is
+reported as "texture detail sharpened ×3".
+
+*Why it fails on real footage:* **text appearing on a flat menu panel** looks exactly like this
+(same colour, new sharp detail). That is why all 9 alarms on the YouTube video were on Unity's
+editor menus (`docs/EVALUATION.md`). The setting `exclude_regions` (screen areas to ignore,
+e.g. HUD, minimap) exists but must be set per game.
+
+#### Animation glitch: `detectors/animation.py`
+
+Runs on **every frame** at 320×180, because these glitches flip every single frame and would be
+missed at a lower rate. Three checks:
+
+| Glitch | How it is found |
+|---|---|
+| **Flicker**: brightness up, down, up, down | For each grid box: brighter or darker than last frame? **4+ big flips in the last 8 frames** → flicker. A muzzle flash or lightning flashes only once, so it does not count. |
+| **Jitter**: movement left, right, left, right | **Optical flow** (Farneback) says which way each pixel moved. Remove the camera movement; if a region's movement **reverses 5+ times in 8 frames** → jitter. Normal walking keeps its direction. Also checked on the camera itself (shaking camera). |
+| **Unnatural transition**: one-frame jump | How much the picture changed this frame vs the last half second. One frame **5× above normal**, with normal frames before and after → the camera teleported or snapped. A fast camera turn ramps up and down, so it is not counted. |
+
+*Why it fails on real footage:* an **edited video cut** looks exactly like a one-frame jump;
+menus popping open look like flicker; intended effects (screen shake, strobe lights) cannot be
+told apart from bugs by the picture alone.
+
+#### NPC problems: `detectors/npc.py`
+
+Uses two AI models **trained by other people**:
+
+1. **YOLOv8n** finds every **person** and draws a box (12 times per second).
+2. **MediaPipe Pose** finds **33 body points** inside each box (nose, shoulders, elbows, wrists, hips…).
+3. **Tracking:** a box that overlaps the box in the previous frame is the same character, so
+   every character gets an ID and a history.
+
+Then **our rules** check each character:
+
+| Bug | Rule |
+|---|---|
+| **T-pose / A-pose** | Both arms **straight** (elbow ≥ 150°), **25–110° out from the body**, hands far apart (≥ 2.2× shoulder width), held **≥ 1 s** |
+| **Frozen NPC** | Body points **barely move** for 2 s while the character **slides through the world** (≥ half its height, after removing camera motion): gliding with no walk animation. Standing still is *not* reported, because idle NPCs do that. |
+| **Ragdoll** | Limbs **jump** a big distance between frames (≥ 0.35 of body height), after removing whole-body movement: exploding or flailing limbs |
+| **Floating** | **Not built.** A flat video has no depth, so we cannot tell whether feet touch the ground. |
+
+**The hand filter:** in first-person games YOLO often thinks the player's **own hand** is a
+person. A box that sits at the bottom edge and stays fixed on screen while the camera moves is
+thrown away. v1.1 added: a box that shows a whole upright body (head above shoulders above hips)
+is a real character, never a hand. Before that, the filter wrongly threw away the RDR2 character.
+
+*Example (section 8b):* in the RDR2 recording the character stands with straight arms about 30°
+out for 6 seconds, so it is reported as a T-pose at 0.00–6.33 s.
+
+*Limits:* YOLO and MediaPipe learned on **real humans**, so cartoon, non-human, tiny or hidden
+characters are missed. The 25° bound was chosen on that same RDR2 video (disclosed), so it needs
+new footage to validate. Frozen and ragdoll have never seen a real bug yet.
+
+#### One sentence each (for the teacher)
+
+- **Texture:** same colours but suddenly more fine detail in one spot, after cancelling camera movement, means a pop-in.
+- **Animation:** brightness or movement that flips back and forth every frame, or a single-frame jump, means a glitch.
+- **NPC:** AI finds people and their body points; our rules check for straight-out arms, gliding without walking, or limbs teleporting.
+
+They are "In development" because they are rules, or pretrained models plus rules, that
+have **not** been trained or checked on labelled game bugs. That is the data plan in section 12.
+
 ---
 
 ## 12. Next steps and the data plan for the AI part
@@ -338,6 +443,7 @@ data plan · one sentence · thank you.
 - **Which files?** .mp4, .mkv, .avi; 30 or 60 FPS; constant or variable frame rate.
 - **Why no login on the web page?** It only runs on your own computer (127.0.0.1).
 - **Did you train an AI model?** Not yet. The FPS check does not need one. The data plan is in section 12.
+- **How do the other detectors work?** See section 11b: texture = same colours but suddenly sharper; animation = back-and-forth flips every frame or a one-frame jump; NPC = YOLO + MediaPipe body points plus our pose rules.
 - **Is the freeze at 18.37 s a bug?** No, it is the video maker's pause before an edit. That is why a person should check each reported moment.
 
 ---
@@ -361,6 +467,10 @@ data plan · one sentence · thank you.
 | MediaPipe Pose | finds body joints (shoulders, elbows…) of a person |
 | SSIM | a score of how similar two pictures look |
 | Optical flow | how each part of the picture moved between two frames |
+| Phase correlation / ORB | two ways to measure how far the camera moved between two frames |
+| Camera-motion compensation | shifting the previous picture to line up with the current one, so only real scene changes remain |
+| Pop-in | a texture or model that suddenly switches from low to high detail |
+| T-pose / A-pose | the default pose (arms out straight) a character shows when its animation fails |
 | CVAT | free website for drawing labels on pictures |
 
 ---
