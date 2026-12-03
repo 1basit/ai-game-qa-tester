@@ -35,3 +35,9 @@ outputs/
 
 # Phase 6 generated test videos and CLI outputs (rebuilt by backend/scripts/phase6_test.py)
 evaluation/synthetic/phase6/
+
+# Model training (training/): environment, labelled data, runs and trained weights stay local
+training/.venv/
+training/datasets/
+training/runs/
+training/models/
