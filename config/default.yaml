@@ -1,9 +1,4 @@
-# AI Game QA Tester — default configuration.
-# Override any value with an environment variable: GAMEQA_<SECTION>__<FIELD>
-#   e.g.  GAMEQA_VIDEO__ANALYSIS_FPS=15   GAMEQA_LOGGING__LEVEL=DEBUG
-# Thresholds marked "uncalibrated" are starting points only; each is tuned against
-# labelled footage in its detector phase and the measured values recorded in
-# DEVELOPMENT_PROGRESS.md.
+
 
 device: auto            # auto -> cuda, then mps (Apple Silicon), then cpu
 
