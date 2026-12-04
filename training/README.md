@@ -25,6 +25,9 @@ visible, and then:
 
 ## The labelled data (from the data-collection team)
 
+Full instructions for the people who record and label it (and their AI assistants):
+`docs/DATA_COLLECTION_BRIEF.md`.
+
 ```
 training\datasets\clipping\
     classes.txt                      one class per line, e.g.  clipping

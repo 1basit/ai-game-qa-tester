@@ -22,6 +22,13 @@ written in simple English with examples, in the right teaching order (start with
 "the five ideas"). Section 11b explains how the texture, animation and NPC detectors work. Explain in plain words, use its examples, and quote only numbers that appear
 in the repository's result files. Do not invent results.
 
+## Helping with data collection or model training
+
+If the user collects or labels gameplay videos (data-collection role) or asks about training a
+model, **read `docs/DATA_COLLECTION_BRIEF.md` first**: it explains the project and the labelling
+job step by step, with the exact rules and folder layout. Training on the GPU PC is described in
+`training/README.md` (`training\TRAIN.bat`).
+
 ## Quick start (macOS / Linux)
 
 Requirements: Python 3.13 (3.10+), ffmpeg with libx264, Google Chrome (only for screenshot scripts).
